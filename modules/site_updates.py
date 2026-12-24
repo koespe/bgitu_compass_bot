@@ -10,6 +10,7 @@ from urllib.parse import unquote
 
 import aiohttp
 from aiogram import Bot
+from aiogram.types import LinkPreviewOptions
 from bs4 import BeautifulSoup
 
 from config_reader import config
@@ -118,7 +119,7 @@ async def notify_admin(bot: Bot, new_links: list[str]) -> None:
             chat_id=config.administration_chat_id,
             text=text,
             parse_mode="HTML",
-            disable_web_page_preview=True,
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
         first = False
         if i + chunk_size < len(new_links):
