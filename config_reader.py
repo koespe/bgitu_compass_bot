@@ -4,6 +4,7 @@ from pathlib import Path
 from aiogram import Bot
 from pydantic import SecretStr, RedisDsn
 from pydantic_settings import BaseSettings as PydanticSettings
+from pydantic_settings import SettingsConfigDict
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 
@@ -17,9 +18,7 @@ class Settings(PydanticSettings):
     api_host: str
     validator_api_key: SecretStr
 
-    class Config:
-        env_file = '.env'
-        env_file_encoding = 'utf-8'
+    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8')
 
 
 config = Settings()

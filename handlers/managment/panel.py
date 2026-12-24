@@ -1,7 +1,6 @@
 import asyncio
 import re
 from contextlib import suppress
-from functools import wraps
 
 from aiogram import Router, F
 from aiogram.filters import StateFilter
@@ -17,19 +16,10 @@ from states import Broadcast, AdMessage
 
 admin_panel_router = Router()
 
-
-def IsAdmin():
-    def decorator(func):
-        @wraps(func)
-        async def wrapper(message: Message):
-            return message.from_user.id == config.admin_tg_id
-
-        return wrapper
-
-    return decorator
+is_admin = F.from_user.id == config.admin_tg_id
 
 
-@admin_panel_router.message(IsAdmin(), F.photo)
+@admin_panel_router.message(is_admin, F.photo)
 async def send_photo_data(message: Message):
     """
     Сохранение id фото для использования в graphics
@@ -37,7 +27,7 @@ async def send_photo_data(message: Message):
     await message.reply(message.photo[-1].file_id)
 
 
-@admin_panel_router.message(IsAdmin(), F.text == '/admin')
+@admin_panel_router.message(is_admin, F.text == '/admin')
 async def admin_panel(message: Message):
     async with get_session() as session:
         all_users_query = select(func.count(Users.id))
