@@ -256,16 +256,6 @@ async def handle_cancelling_group_search(callback: CallbackQuery, state: FSMCont
         await handle_start_command(callback, state)
 
 
-@auth_router.message(CommandStart(deep_link=True, magic=F.args == "support_words"))
-async def handle_support_words(message: Message, state: FSMContext):
-    msg_text = (
-        '🤗 Вы можете поддержать разработчиков теплыми словами, им будет очень приятно!\n'
-        'Напишите одно сообщение'
-    )
-    await message.answer(msg_text)
-    await state.set_state(SupportWordsState.waiting_for_msg)
-
-
 @auth_router.message(StateFilter(SupportWordsState.waiting_for_msg))
 async def send_support_words(message: Message, state: FSMContext):
     await message.answer('Спасибо за поддержку!')
