@@ -15,6 +15,7 @@ class Settings(PydanticSettings):
     admin_tg_id: int
     administration_chat_id: int
     api_host: str
+    validator_api_key: SecretStr
 
     class Config:
         env_file = '.env'

@@ -126,13 +126,23 @@ async def notify_admin(bot: Bot, new_links: list[str]) -> None:
 
 
 async def notify_validator(new_links: list[str]) -> bool:
+    api_key = config.validator_api_key.get_secret_value().strip()
+    if not api_key:
+        logger.error("VALIDATOR_API_KEY is not configured")
+        return False
+
     files = [
         {"name": filename_from_url(url).rsplit(".", 1)[0], "url": url}
         for url in new_links
     ]
     try:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as session:
-            async with session.post(VALIDATOR_URL, json=files, allow_redirects=False) as response:
+            async with session.post(
+                    VALIDATOR_URL,
+                    json=files,
+                    headers={"X-API-Key": api_key},
+                    allow_redirects=False,
+            ) as response:
                 if 200 <= response.status < 300:
                     return True
                 logger.warning("Validator returned HTTP %s", response.status)
